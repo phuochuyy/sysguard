@@ -69,6 +69,9 @@ if(UNIX)
 endif()
 
 if(SYSGUARD_BUILD_GUI)
+  if(NOT UNIX)
+    message(FATAL_ERROR "The GUI talks to sysguardd over a Unix socket; only Unix is supported")
+  endif()
   add_subdirectory(gui)
 endif()
 

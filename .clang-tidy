@@ -10,7 +10,8 @@ Checks: >
   -readability-magic-numbers,
   -readability-function-cognitive-complexity,
   -performance-enum-size,
-  -bugprone-suspicious-stringview-data-usage
+  -bugprone-suspicious-stringview-data-usage,
+  -readability-redundant-access-specifiers
 WarningsAsErrors: ''
 HeaderFilterRegex: '(core|platform|daemon|gui)/.*'
 FormatStyle: file
