@@ -5,25 +5,36 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(SYSGUARD_BUILD_GUI "Build the Qt GUI" OFF)
+option(SYSGUARD_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
 if(MSVC)
   add_compile_options(/W4)
+  if(SYSGUARD_WARNINGS_AS_ERRORS)
+    add_compile_options(/WX)
+  endif()
 else()
   add_compile_options(-Wall -Wextra -Wpedantic)
+  if(SYSGUARD_WARNINGS_AS_ERRORS)
+    add_compile_options(-Werror)
+  endif()
 endif()
 
-option(SYSGUARD_BUILD_GUI "Build the Qt GUI" OFF)
+set(SYSGUARD_CORE_SOURCES
+  core/src/file_integrity.cpp)
 
 if(WIN32)
-  set(PLATFORM_DIR platform/windows)
+  set(SYSGUARD_PLATFORM_DIR platform/windows)
 elseif(APPLE)
-  set(PLATFORM_DIR platform/macos)
+  set(SYSGUARD_PLATFORM_DIR platform/macos)
 else()
-  set(PLATFORM_DIR platform/linux)
+  set(SYSGUARD_PLATFORM_DIR platform/linux)
 endif()
 
-add_library(sysguard_core
-  core/src/file_integrity.cpp
-  ${PLATFORM_DIR}/process_list.cpp)
+set(SYSGUARD_PLATFORM_SOURCES
+  ${SYSGUARD_PLATFORM_DIR}/process_list.cpp)
+
+add_library(sysguard_core ${SYSGUARD_CORE_SOURCES} ${SYSGUARD_PLATFORM_SOURCES})
 target_include_directories(sysguard_core PUBLIC core/include)
 
 add_executable(sysguardd daemon/main.cpp)
