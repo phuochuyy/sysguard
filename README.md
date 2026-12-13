@@ -1,36 +1,59 @@
 # SysGuard
 
-Trình giám sát hệ thống đa nền tảng: process, toàn vẹn file, mục tự khởi động.
+A cross-platform system monitor: processes, file integrity, and autostart entries.
 
-## Cấu trúc
+## Architecture
 
-| Thư mục | Nội dung |
+| Directory | Contents |
 |---|---|
-| `core/` | Logic chung, không phụ thuộc hệ điều hành |
-| `platform/` | Cài đặt riêng cho Linux, Windows, macOS |
-| `daemon/` | Service chạy nền |
-| `gui/` | Giao diện Qt |
-| `tests/` | GoogleTest |
+| `core/` | OS-independent logic (snapshots, diffing, shared types) |
+| `platform/` | OS-specific implementations for Linux, Windows, and macOS |
+| `daemon/` | Background service (`sysguardd`) |
+| `gui/` | Qt desktop client |
+| `tests/` | GoogleTest suite |
+
+`core` and the sources from the matching `platform/` directory are built into the
+`sysguard_core` library, which the daemon, the GUI, and the tests link against.
+
+## Requirements
+
+- A C++20 compiler (GCC 11+, Clang 14+, or MSVC 19.30+)
+- CMake 3.21+ and Ninja
+- GoogleTest (for tests)
+- Qt 6 (optional, for the GUI)
+
+On Debian/Ubuntu:
+
+```bash
+sudo apt install build-essential cmake ninja-build libgtest-dev libgmock-dev
+```
 
 ## Build
 
 ```bash
-sudo apt install build-essential cmake libgtest-dev
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
 ```
 
-Đổi `debug` thành `asan` hoặc `tsan` để chạy sanitizer.
+Available presets:
 
-GUI: cài `qt6-base-dev`, rồi thêm `-DSYSGUARD_BUILD_GUI=ON` khi configure.
+| Preset | Purpose |
+|---|---|
+| `debug` | Debug build with `compile_commands.json` |
+| `release` | Optimized build |
+| `asan` | AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang only) |
+| `tsan` | ThreadSanitizer (GCC/Clang only) |
 
-## Việc cần làm
+To build the GUI, install `qt6-base-dev` and add `-DSYSGUARD_BUILD_GUI=ON` when configuring.
+Add `-DSYSGUARD_WARNINGS_AS_ERRORS=ON` to treat compiler warnings as errors (CI does this).
 
-- [ ] Liệt kê process trên Linux (`/proc`)
-- [ ] SHA-256 và quét thư mục bằng thread pool
-- [ ] Theo dõi file bằng `inotify`
-- [ ] Mục tự khởi động (systemd, cron)
-- [ ] IPC giữa daemon và GUI
-- [ ] GUI Qt
-- [ ] Windows, macOS
+## Roadmap
+
+- [ ] List processes on Linux (`/proc`)
+- [ ] SHA-256 hashing and directory scanning with a thread pool
+- [ ] File watching with `inotify`
+- [ ] Autostart entries (systemd, cron, XDG)
+- [ ] IPC between the daemon and the GUI
+- [ ] Qt GUI
+- [ ] Windows and macOS support
