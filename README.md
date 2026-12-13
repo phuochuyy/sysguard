@@ -50,7 +50,7 @@ Add `-DSYSGUARD_WARNINGS_AS_ERRORS=ON` to treat compiler warnings as errors (CI 
 
 ## Roadmap
 
-- [ ] List processes on Linux (`/proc`)
+- [x] List processes on Linux (`/proc`)
 - [ ] SHA-256 hashing and directory scanning with a thread pool
 - [ ] File watching with `inotify`
 - [ ] Autostart entries (systemd, cron, XDG)
