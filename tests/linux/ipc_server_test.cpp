@@ -168,7 +168,7 @@ TEST_F(IpcServerTest, ServesManyClients) {
 }
 
 TEST_F(IpcServerTest, SocketIsPrivate) {
-    struct stat info{};
+    struct stat info = {};
     ASSERT_EQ(::stat(socket().c_str(), &info), 0);
     EXPECT_TRUE(S_ISSOCK(info.st_mode));
     EXPECT_EQ(info.st_mode & 0777, 0600u);
