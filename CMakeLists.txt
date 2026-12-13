@@ -20,8 +20,12 @@ else()
   endif()
 endif()
 
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+find_package(Threads REQUIRED)
+
 set(SYSGUARD_CORE_SOURCES
-  core/src/file_integrity.cpp)
+  core/src/file_integrity.cpp
+  core/src/hash.cpp)
 
 if(WIN32)
   set(SYSGUARD_PLATFORM_DIR platform/windows)
@@ -36,6 +40,7 @@ set(SYSGUARD_PLATFORM_SOURCES
 
 add_library(sysguard_core ${SYSGUARD_CORE_SOURCES} ${SYSGUARD_PLATFORM_SOURCES})
 target_include_directories(sysguard_core PUBLIC core/include)
+target_link_libraries(sysguard_core PUBLIC Threads::Threads PRIVATE OpenSSL::Crypto)
 
 add_executable(sysguardd daemon/main.cpp)
 target_link_libraries(sysguardd PRIVATE sysguard_core)
