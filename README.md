@@ -47,7 +47,9 @@ Available presets:
 | `asan` | AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang only) |
 | `tsan` | ThreadSanitizer (GCC/Clang only) |
 
-To build the GUI, install `qt6-base-dev` and add `-DSYSGUARD_BUILD_GUI=ON` when configuring.
+To build the GUI (Unix only), install `qt6-base-dev` and add `-DSYSGUARD_BUILD_GUI=ON` when
+configuring. GUI tests run on the offscreen platform and are skipped in the `tsan` preset,
+because Qt itself is not built with ThreadSanitizer.
 Add `-DSYSGUARD_WARNINGS_AS_ERRORS=ON` to treat compiler warnings as errors (CI does this).
 
 ## Usage
@@ -75,6 +77,18 @@ systemctl --user enable --now sysguardd
 ```
 
 Edit the `--watch` options with `systemctl --user edit --full sysguardd`.
+
+### GUI
+
+```bash
+sysguard_gui            # connects to the daemon's default socket
+sysguard_gui --socket PATH
+```
+
+The window has three tabs: **Processes** (refreshed every 5 seconds), **File integrity**
+(updated live as files change), and **Autostart**. Tables can be sorted by any column, and
+the process and autostart lists can be filtered. While the daemon is not running, the
+status bar says so and the GUI keeps trying to reconnect.
 
 ### Protocol
 
@@ -110,5 +124,5 @@ echo '{"id": 1, "cmd": "integrity"}' | socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/sys
 - [x] File watching with `inotify`
 - [x] Autostart entries (systemd, cron, XDG)
 - [x] IPC between the daemon and the GUI
-- [ ] Qt GUI
+- [x] Qt GUI
 - [ ] Windows and macOS support

@@ -39,6 +39,25 @@ jobs:
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
 
+  gui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libgtest-dev libgmock-dev libssl-dev nlohmann-json3-dev qt6-base-dev
+
+      - name: Configure
+        run: cmake --preset debug -DSYSGUARD_BUILD_GUI=ON -DSYSGUARD_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build --preset debug
+
+      - name: Test
+        run: ctest --preset debug
+
   format:
     runs-on: ubuntu-24.04
     steps:
