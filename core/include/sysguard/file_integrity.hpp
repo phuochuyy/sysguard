@@ -14,6 +14,8 @@ enum class ChangeKind { Added, Removed, Modified };
 struct FileChange {
     std::filesystem::path path;
     ChangeKind kind;
+
+    bool operator==(const FileChange&) const = default;
 };
 
 std::vector<FileChange> diff(const Snapshot& before, const Snapshot& after);
