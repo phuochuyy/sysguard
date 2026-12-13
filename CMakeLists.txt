@@ -24,6 +24,7 @@ find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
 
 set(SYSGUARD_CORE_SOURCES
+  core/src/autostart.cpp
   core/src/file_integrity.cpp
   core/src/hash.cpp)
 
@@ -36,6 +37,7 @@ else()
 endif()
 
 set(SYSGUARD_PLATFORM_SOURCES
+  ${SYSGUARD_PLATFORM_DIR}/autostart.cpp
   ${SYSGUARD_PLATFORM_DIR}/file_watcher.cpp
   ${SYSGUARD_PLATFORM_DIR}/process_list.cpp)
 

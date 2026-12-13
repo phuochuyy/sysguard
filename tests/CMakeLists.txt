@@ -6,6 +6,7 @@ add_executable(sysguard_tests
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(sysguard_tests PRIVATE
+    linux/autostart_test.cpp
     linux/file_watcher_test.cpp
     linux/process_list_test.cpp)
   target_include_directories(sysguard_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/linux)
