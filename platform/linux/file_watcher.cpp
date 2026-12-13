@@ -15,6 +15,8 @@
 #include <unordered_map>
 #include <utility>
 
+#include "sysguard/posix/unique_fd.hpp"
+
 namespace sysguard {
 
 namespace {
@@ -25,33 +27,8 @@ constexpr std::uint32_t kWatchMask = IN_CREATE | IN_DELETE | IN_CLOSE_WRITE | IN
                                      IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF | IN_DONT_FOLLOW |
                                      IN_EXCL_UNLINK;
 
-std::system_error last_error(const char* what) { return {errno, std::generic_category(), what}; }
-
-class FileDescriptor {
-   public:
-    explicit FileDescriptor(int fd = -1) : fd_(fd) {}
-    FileDescriptor(const FileDescriptor&) = delete;
-    FileDescriptor& operator=(const FileDescriptor&) = delete;
-    FileDescriptor(FileDescriptor&& other) noexcept : fd_(std::exchange(other.fd_, -1)) {}
-    FileDescriptor& operator=(FileDescriptor&& other) noexcept {
-        if (this != &other) {
-            reset(std::exchange(other.fd_, -1));
-        }
-        return *this;
-    }
-    ~FileDescriptor() { reset(); }
-
-    [[nodiscard]] int get() const { return fd_; }
-    void reset(int fd = -1) {
-        if (fd_ >= 0) {
-            ::close(fd_);
-        }
-        fd_ = fd;
-    }
-
-   private:
-    int fd_;
-};
+using posix::errno_error;
+using posix::UniqueFd;
 
 bool is_plain_directory(const fs::path& path) {
     std::error_code ec;
@@ -66,8 +43,8 @@ bool is_plain_file(const fs::path& path) {
 }  // namespace
 
 struct FileWatcher::Impl {
-    FileDescriptor inotify;
-    FileDescriptor wakeup;
+    UniqueFd inotify;
+    UniqueFd wakeup;
     FileWatcherCallbacks callbacks;
     fs::path root;
     std::unordered_map<int, fs::path> watches;  // Only touched by the watcher thread after start.
@@ -210,17 +187,17 @@ void FileWatcher::start(const fs::path& root, FileWatcherCallbacks callbacks) {
     auto impl = std::make_unique<Impl>();
     impl->inotify.reset(inotify_init1(IN_NONBLOCK | IN_CLOEXEC));
     if (impl->inotify.get() < 0) {
-        throw last_error("inotify_init1");
+        throw errno_error("inotify_init1");
     }
     impl->wakeup.reset(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC));
     if (impl->wakeup.get() < 0) {
-        throw last_error("eventfd");
+        throw errno_error("eventfd");
     }
     impl->callbacks = std::move(callbacks);
     impl->root = root;
     impl->watch_tree(root, false);
     if (impl->watches.empty()) {
-        throw last_error("inotify_add_watch");
+        throw errno_error("inotify_add_watch");
     }
 
     impl->thread =
