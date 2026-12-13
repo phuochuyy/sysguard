@@ -19,13 +19,14 @@ A cross-platform system monitor: processes, file integrity, and autostart entrie
 
 - A C++20 compiler (GCC 11+, Clang 14+, or MSVC 19.30+)
 - CMake 3.21+ and Ninja
+- OpenSSL (libcrypto, for SHA-256)
 - GoogleTest (for tests)
 - Qt 6 (optional, for the GUI)
 
 On Debian/Ubuntu:
 
 ```bash
-sudo apt install build-essential cmake ninja-build libgtest-dev libgmock-dev
+sudo apt install build-essential cmake ninja-build libssl-dev libgtest-dev libgmock-dev
 ```
 
 ## Build
@@ -51,7 +52,7 @@ Add `-DSYSGUARD_WARNINGS_AS_ERRORS=ON` to treat compiler warnings as errors (CI 
 ## Roadmap
 
 - [x] List processes on Linux (`/proc`)
-- [ ] SHA-256 hashing and directory scanning with a thread pool
+- [x] SHA-256 hashing and directory scanning with a thread pool
 - [ ] File watching with `inotify`
 - [ ] Autostart entries (systemd, cron, XDG)
 - [ ] IPC between the daemon and the GUI

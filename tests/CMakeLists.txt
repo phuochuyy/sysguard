@@ -1,4 +1,8 @@
-add_executable(sysguard_tests file_integrity_test.cpp)
+add_executable(sysguard_tests
+  file_integrity_test.cpp
+  hash_test.cpp
+  scan_test.cpp
+  thread_pool_test.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_sources(sysguard_tests PRIVATE linux/process_list_test.cpp)
