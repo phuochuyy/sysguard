@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang libgtest-dev libgmock-dev libssl-dev
+          sudo apt-get install -y cmake ninja-build clang libgtest-dev libgmock-dev libssl-dev nlohmann-json3-dev
 
       # ThreadSanitizer fails on runners with high mmap randomization.
       - name: Lower ASLR entropy for TSan

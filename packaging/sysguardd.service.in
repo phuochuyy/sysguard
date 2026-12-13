@@ -1,0 +1,12 @@
+[Unit]
+Description=SysGuard system monitor
+
+[Service]
+Type=simple
+# One --watch per directory to check for file changes. Missing directories are skipped.
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/sysguardd --watch %h/.ssh --watch %h/.config/autostart --watch %h/.config/systemd/user
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

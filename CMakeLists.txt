@@ -22,11 +22,14 @@ endif()
 
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
+find_package(nlohmann_json 3.10 REQUIRED)
 
 set(SYSGUARD_CORE_SOURCES
   core/src/autostart.cpp
   core/src/file_integrity.cpp
-  core/src/hash.cpp)
+  core/src/hash.cpp
+  core/src/integrity_monitor.cpp
+  core/src/protocol.cpp)
 
 if(WIN32)
   set(SYSGUARD_PLATFORM_DIR platform/windows)
@@ -43,10 +46,27 @@ set(SYSGUARD_PLATFORM_SOURCES
 
 add_library(sysguard_core ${SYSGUARD_CORE_SOURCES} ${SYSGUARD_PLATFORM_SOURCES})
 target_include_directories(sysguard_core PUBLIC core/include)
-target_link_libraries(sysguard_core PUBLIC Threads::Threads PRIVATE OpenSSL::Crypto)
+target_link_libraries(sysguard_core
+  PUBLIC Threads::Threads nlohmann_json::nlohmann_json
+  PRIVATE OpenSSL::Crypto)
 
-add_executable(sysguardd daemon/main.cpp)
-target_link_libraries(sysguardd PRIVATE sysguard_core)
+# The daemon talks to clients over Unix domain sockets.
+if(UNIX)
+  add_library(sysguard_ipc daemon/ipc_server.cpp)
+  target_include_directories(sysguard_ipc PUBLIC daemon)
+  target_link_libraries(sysguard_ipc PUBLIC sysguard_core)
+
+  add_executable(sysguardd daemon/main.cpp)
+  target_link_libraries(sysguardd PRIVATE sysguard_ipc)
+
+  include(GNUInstallDirs)
+  install(TARGETS sysguardd RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    configure_file(packaging/sysguardd.service.in packaging/sysguardd.service @ONLY)
+    install(FILES ${PROJECT_BINARY_DIR}/packaging/sysguardd.service
+            DESTINATION lib/systemd/user)
+  endif()
+endif()
 
 if(SYSGUARD_BUILD_GUI)
   add_subdirectory(gui)
