@@ -1,7 +1,7 @@
+#include "sysguard/file_integrity.hpp"
+
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-
-#include "sysguard/file_integrity.hpp"
 
 using sysguard::ChangeKind;
 using sysguard::diff;
@@ -14,10 +14,9 @@ TEST(FileIntegrity, ReportsEachKindOfChange) {
     const Snapshot before{{"a", "1"}, {"b", "2"}};
     const Snapshot after{{"b", "3"}, {"c", "4"}};
 
-    EXPECT_THAT(diff(before, after),
-                UnorderedElementsAre(FileChange{"a", ChangeKind::Removed},
-                                     FileChange{"b", ChangeKind::Modified},
-                                     FileChange{"c", ChangeKind::Added}));
+    EXPECT_THAT(diff(before, after), UnorderedElementsAre(FileChange{"a", ChangeKind::Removed},
+                                                          FileChange{"b", ChangeKind::Modified},
+                                                          FileChange{"c", ChangeKind::Added}));
 }
 
 TEST(FileIntegrity, EmptySnapshotsHaveNoChanges) { EXPECT_THAT(diff({}, {}), IsEmpty()); }
