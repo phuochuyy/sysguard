@@ -53,7 +53,7 @@ Add `-DSYSGUARD_WARNINGS_AS_ERRORS=ON` to treat compiler warnings as errors (CI 
 
 - [x] List processes on Linux (`/proc`)
 - [x] SHA-256 hashing and directory scanning with a thread pool
-- [ ] File watching with `inotify`
+- [x] File watching with `inotify`
 - [ ] Autostart entries (systemd, cron, XDG)
 - [ ] IPC between the daemon and the GUI
 - [ ] Qt GUI

@@ -5,7 +5,9 @@ add_executable(sysguard_tests
   thread_pool_test.cpp)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_sources(sysguard_tests PRIVATE linux/process_list_test.cpp)
+  target_sources(sysguard_tests PRIVATE
+    linux/file_watcher_test.cpp
+    linux/process_list_test.cpp)
   target_include_directories(sysguard_tests PRIVATE ${PROJECT_SOURCE_DIR}/platform/linux)
 endif()
 

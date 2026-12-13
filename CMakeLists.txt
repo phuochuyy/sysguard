@@ -36,6 +36,7 @@ else()
 endif()
 
 set(SYSGUARD_PLATFORM_SOURCES
+  ${SYSGUARD_PLATFORM_DIR}/file_watcher.cpp
   ${SYSGUARD_PLATFORM_DIR}/process_list.cpp)
 
 add_library(sysguard_core ${SYSGUARD_CORE_SOURCES} ${SYSGUARD_PLATFORM_SOURCES})
